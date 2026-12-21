@@ -1,4 +1,16 @@
-#[=======================================================================]
+# Copyright 2026, Wissem Chiha.
+#
+# SPDX-License-Identifier: MIT
+#
+# Distributed under the MIT Software License.
+# (See accompanying file LICENSE.txt or copy at
+# https://opensource.org/license/MIT)
+#
+# Original Author:
+# 2026 Wissem Chiha <chihawissem08@gmail.com>
+
+
+#
 # FindUnity
 # -----------
 # Find the Unity Testing Framework
@@ -9,7 +21,7 @@
 #    - Unity_VERSION      - The version of unity found.
 #    - Unity_INCLUDE_DIRS - The include directories for unity.
 #    - Unity_LIBRARIES    - The libraries to link against.
-#==========================================================================]
+#
 
 find_path(UNITY_INCLUDE_DIRS  "unity/unity.h")
 find_path(UNITY_INTERNALS_INCLUDE_DIRS "unity/unity_internals.h")
