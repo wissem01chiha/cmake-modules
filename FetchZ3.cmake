@@ -73,11 +73,13 @@ if(Z3_VERSION VERSION_LESS_EQUAL "4.16.0")
     )
   endif()
 
+  # older z3 uses std::unary_function, which MSVC 14.44 headers 
+  # no longer provide here c++17 removed it, without /std:c++17
+  # qe_vartest.h never includes <functional> and causes compilation issues
+  # with newer toolchains
   set(_z3_cxx_flags "${CMAKE_CXX_FLAGS}")
-  # cl or clang-cl
   if(MSVC)                                 
     string(APPEND _z3_cxx_flags " /FIfunctional /D_HAS_AUTO_PTR_ETC=1")
-  # clang++
   elseif(WIN32 AND CMAKE_CXX_COMPILER_ID MATCHES "Clang")   
     string(APPEND _z3_cxx_flags " -include functional -D_HAS_AUTO_PTR_ETC=1")
   endif()
