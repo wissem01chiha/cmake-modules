@@ -1,9 +1,12 @@
 {
-    "FetchZ3": ["FetchPythonModule", "SetPythonVersion"],
-	"FetchGoogletest" : [],
-	"SetDefaultBuildType" :[],
-	"SetPythonVersion":[],
-	"FetchLLVM": [],
-	"FetchPybind11" : [],
-	"LTO" :[]
+  "FetchZ3": [
+    "FetchPythonModule",
+    "SetPythonVersion"
+  ],
+  "FetchGoogletest": [],
+  "SetDefaultBuildType": [],
+  "SetPythonVersion": [],
+  "FetchLLVM": [],
+  "FetchPybind11": [],
+  "LTO": []
 }

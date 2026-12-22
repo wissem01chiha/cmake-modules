@@ -9,10 +9,10 @@
 # Original Author:
 # 2026 Wissem Chiha <chihawissem08@gmail.com>
 
-# 
+#
 # SetPythonVersion
 # ---------------
-# 
+#
 # Result Variables
 # ^^^^^^^^^^^^^^^^
 #
@@ -23,10 +23,9 @@ find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
 macro(set_python_version)
     execute_process(
-        COMMAND ${Python3_EXECUTABLE} -c
-        "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')"
+        COMMAND
+            ${Python3_EXECUTABLE} -c
+            "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')"
         OUTPUT_VARIABLE PYTHON_VERSION_STRING
-        OUTPUT_STRIP_TRAILING_WHITESPACE
-    )
+        OUTPUT_STRIP_TRAILING_WHITESPACE)
 endmacro()
-

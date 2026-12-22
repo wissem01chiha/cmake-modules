@@ -25,12 +25,13 @@
 
 include_guard(GLOBAL)
 
-set(_FETCH_PACKAGE_DIR "${CMAKE_CURRENT_LIST_DIR}"
+set(_FETCH_PACKAGE_DIR
+    "${CMAKE_CURRENT_LIST_DIR}"
     CACHE INTERNAL "Directory containing the Fetch<Package>.cmake files")
 
 # a macro, so variables set by the package file reach the caller.
 macro(fetch_package package)
-    cmake_parse_arguments(_fp "" "VERSION"  "COMPONENTS" ${ARGN})
+    cmake_parse_arguments(_fp "" "VERSION" "COMPONENTS" ${ARGN})
     # accept both "VERSION 4.8.1" and a plain "4.8.1"
     if(NOT _fp_VERSION)
         set(_fp_VERSION "${_fp_UNPARSED_ARGUMENTS}")
@@ -43,7 +44,7 @@ macro(fetch_package package)
 
     if(NOT EXISTS "${_FETCH_PACKAGE_DIR}/Fetch${package}.cmake")
         message(FATAL_ERROR "fetch_package: missing Fetch${package}.cmake "
-            "in ${_FETCH_PACKAGE_DIR}")
+                            "in ${_FETCH_PACKAGE_DIR}")
     endif()
     include("${_FETCH_PACKAGE_DIR}/Fetch${package}.cmake")
 endmacro()

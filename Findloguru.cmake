@@ -11,7 +11,8 @@ find_path(LOGURU_INCLUDE_DIR loguru.hpp)
 find_library(LOGURU_LIBRARIES NAMES loguru libloguru)
 
 # Support the REQUIRED and QUIET arguments, and set LOGURU_FOUND if found.
-include (FindPackageHandleStandardArgs)
-find_package_handle_standard_args(loguru DEFAULT_MSG LOGURU_INCLUDE_DIR LOGURU_LIBRARIES)
+include(FindPackageHandleStandardArgs)
+find_package_handle_standard_args(loguru DEFAULT_MSG LOGURU_INCLUDE_DIR
+                                  LOGURU_LIBRARIES)
 
 mark_as_advanced(LOGURU_INCLUDE_DIR LOGURU_LIBRARIES)

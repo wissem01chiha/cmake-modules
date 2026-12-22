@@ -10,10 +10,14 @@ if(TARGET Slog2::Slog2)
 endif()
 
 find_library(Slog2_LIBRARY NAMES "slog2")
-find_path(Slog2_INCLUDE_DIR NAMES "sys/slog2.h" DOC "The Slog2 Include path")
+find_path(
+    Slog2_INCLUDE_DIR
+    NAMES "sys/slog2.h"
+    DOC "The Slog2 Include path")
 
 include(FindPackageHandleStandardArgs)
-find_package_handle_standard_args(Slog2 DEFAULT_MSG Slog2_INCLUDE_DIR Slog2_LIBRARY)
+find_package_handle_standard_args(Slog2 DEFAULT_MSG Slog2_INCLUDE_DIR
+                                  Slog2_LIBRARY)
 
 mark_as_advanced(Slog2_INCLUDE_DIR Slog2_LIBRARY)
 

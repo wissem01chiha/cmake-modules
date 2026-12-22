@@ -29,7 +29,7 @@
 # Result Variables
 # ^^^^^^^^^^^^^^^^
 # This module defines the following variables:
-# 
+#
 #  LIBURDF_INCLUDE_DIR  The directory containing the liburdf headers.
 #  LIBURDF_LIBRARY      The liburdf libraries to link against.
 #  LIBURDF_VERSION      library version

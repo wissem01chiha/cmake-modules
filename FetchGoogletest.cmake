@@ -12,8 +12,10 @@
 include(FetchContent)
 
 if(NOT DEFINED Googletest_VERSION)
-    message(FATAL_ERROR 
-        "Googletest version must be specified with the Googletest_VERSION variable.")
+    message(
+        FATAL_ERROR
+            "Googletest version must be specified with the Googletest_VERSION variable."
+    )
 endif()
 
 FetchContent_Declare(
@@ -22,7 +24,9 @@ FetchContent_Declare(
 )
 FetchContent_GetProperties(GTest)
 if(WIN32)
-    set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+    set(gtest_force_shared_crt
+        ON
+        CACHE BOOL "" FORCE)
 endif()
 FetchContent_MakeAvailable(googletest)
 find_package(GoogleTest REQUIRED)

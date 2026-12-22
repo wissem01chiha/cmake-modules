@@ -8,9 +8,7 @@ else()
     include(FetchContent)
     set(FETCHCONTENT_QUIET FALSE)
     FetchContent_Declare(
-    pybind11
-    URL https://github.com/pybind/pybind11/archive/v3.0.3.tar.gz
-    )
+        pybind11 URL https://github.com/pybind/pybind11/archive/v3.0.3.tar.gz)
     FetchContent_GetProperties(pybind11)
     if(NOT pybind11_POPULATED)
         FetchContent_Populate(pybind11)

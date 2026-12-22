@@ -9,7 +9,6 @@
 # Original Author:
 # 2026 Wissem Chiha <chihawissem08@gmail.com>
 
-
 #
 # FindUnity
 # -----------
@@ -23,20 +22,19 @@
 #    - Unity_LIBRARIES    - The libraries to link against.
 #
 
-find_path(UNITY_INCLUDE_DIRS  "unity/unity.h")
+find_path(UNITY_INCLUDE_DIRS "unity/unity.h")
 find_path(UNITY_INTERNALS_INCLUDE_DIRS "unity/unity_internals.h")
 find_path(Unity_LIBRARIES "lib/libunity.a")
 
-if(UNITY_INCLUDE_DIRS AND UNITY_INTERNALS_INCLUDE_DIRS AND Unity_LIBRARIES)
-  set(Unity_FOUND TRUE)
-  set(Unity_INCLUDE_DIRS "${UNITY_INCLUDE_DIRS}/unity")
+if(UNITY_INCLUDE_DIRS
+   AND UNITY_INTERNALS_INCLUDE_DIRS
+   AND Unity_LIBRARIES)
+    set(Unity_FOUND TRUE)
+    set(Unity_INCLUDE_DIRS "${UNITY_INCLUDE_DIRS}/unity")
 else()
-  set(Unity_FOUND FALSE)
+    set(Unity_FOUND FALSE)
 endif()
 
 include(FindPackageHandleStandardArgs)
-find_package_handle_standard_args(Unity 
-  DEFAULT_MSG 
-  Unity_INCLUDE_DIRS 
-  Unity_LIBRARIES
-)
+find_package_handle_standard_args(Unity DEFAULT_MSG Unity_INCLUDE_DIRS
+                                  Unity_LIBRARIES)

@@ -19,92 +19,100 @@
 #  CPPAD_LIBRARY_DIRS - The library directories needed to use CppAD
 #  CPPAD_LIBRARIES    - The libraries needed to use CppAD
 
-IF (CPPAD_INCLUDES AND CPPAD_LIBRARIES)
-    SET(CPPAD_FIND_QUIETLY TRUE)
-ENDIF ()
+if(CPPAD_INCLUDES AND CPPAD_LIBRARIES)
+    set(CPPAD_FIND_QUIETLY TRUE)
+endif()
 
+if(DEFINED CPPAD_HOME)
 
-IF (DEFINED CPPAD_HOME)
+    find_path(
+        CPPAD_INCLUDE_DIR
+        NAMES cppad/cppad.hpp
+        PATHS "${CPPAD_HOME}/include"
+        NO_DEFAULT_PATH)
 
-    FIND_PATH(CPPAD_INCLUDE_DIR NAMES cppad/cppad.hpp
-            PATHS "${CPPAD_HOME}/include"
-            NO_DEFAULT_PATH)
+    find_library(
+        CPPAD_LIBRARY cppad_lib
+        PATHS "${CPPAD_HOME}/lib"
+        NO_DEFAULT_PATH)
 
-    FIND_LIBRARY(CPPAD_LIBRARY
-            cppad_lib
-            PATHS "${CPPAD_HOME}/lib"
-            NO_DEFAULT_PATH)
+    set(CPPAD_INCLUDE_DIRS ${CPPAD_INCLUDE_DIR})
+    set(CPPAD_LIBRARIES ${CPPAD_LIBRARY})
+    set(CPPAD_FOUND TRUE)
 
-    SET(CPPAD_INCLUDE_DIRS ${CPPAD_INCLUDE_DIR})
-    SET(CPPAD_LIBRARIES ${CPPAD_LIBRARY})
-    SET(CPPAD_FOUND TRUE)
+else()
 
-ELSE ()
+    find_package(PkgConfig)
 
-    FIND_PACKAGE(PkgConfig)
-
-    IF (PKG_CONFIG_FOUND)
+    if(PKG_CONFIG_FOUND)
         pkg_check_modules(CPPAD QUIET cppad)
-    ENDIF ()
+    endif()
 
+    if(NOT CPPAD_FOUND)
 
-    IF (NOT CPPAD_FOUND)
+        find_path(
+            CPPAD_INCLUDE_DIR
+            NAMES cppad/cppad.hpp
+            HINTS "$ENV{CPPAD_HOME}"
+            PATH_SUFFIXES include)
 
-        FIND_PATH(CPPAD_INCLUDE_DIR NAMES cppad/cppad.hpp
-                HINTS "$ENV{CPPAD_HOME}"
-                PATH_SUFFIXES include)
+        find_library(
+            CPPAD_LIBRARY cppad_lib
+            HINTS "$ENV{CPPAD_HOME}/lib"
+            PATH_SUFFIXES lib)
 
-        FIND_LIBRARY(CPPAD_LIBRARY
-                cppad_lib
-                HINTS "$ENV{CPPAD_HOME}/lib"
-                PATH_SUFFIXES lib)
+        if(CPPAD_INCLUDE_DIR)
+            set(CPPAD_INCLUDE_DIRS ${CPPAD_INCLUDE_DIR})
+        endif()
 
-        IF (CPPAD_INCLUDE_DIR)
-            SET(CPPAD_INCLUDE_DIRS ${CPPAD_INCLUDE_DIR})
-        ENDIF ()
+        if(CPPAD_LIBRARY)
+            set(CPPAD_LIBRARIES ${CPPAD_LIBRARY})
+        endif()
 
-        IF (CPPAD_LIBRARY)
-            SET(CPPAD_LIBRARIES ${CPPAD_LIBRARY})
-        ENDIF ()
-
-        INCLUDE(FindPackageHandleStandardArgs)
+        include(FindPackageHandleStandardArgs)
         # handle the QUIETLY and REQUIRED arguments and set CPPAD_FOUND to TRUE
         # if all listed variables are TRUE
-        find_package_handle_standard_args(CppAD DEFAULT_MSG
-                CPPAD_INCLUDE_DIRS)
+        find_package_handle_standard_args(CppAD DEFAULT_MSG CPPAD_INCLUDE_DIRS)
 
-        MARK_AS_ADVANCED(CPPAD_INCLUDE_DIRS CPPAD_LIBRARIES)
+        mark_as_advanced(CPPAD_INCLUDE_DIRS CPPAD_LIBRARIES)
 
-    ENDIF ()
-ENDIF ()
+    endif()
+endif()
 
-IF (CPPAD_FOUND)
+if(CPPAD_FOUND)
 
-    IF (CppAD_FIND_VERSION)
+    if(CppAD_FIND_VERSION)
 
-        IF (NOT CPPAD_VERSION)
-            FILE(STRINGS ${CPPAD_INCLUDE_DIR}/cppad/configure.hpp CPPAD_VERSION_LINE
-                    REGEX "CPPAD_PACKAGE_STRING +\"cppad-[0-9]+(\\.[0-9]+)?\"")
-            STRING(REGEX MATCH "[0-9]+(\\.[0-9]+)?" CPPAD_VERSION "${CPPAD_VERSION_LINE}")
-        ENDIF ()
+        if(NOT CPPAD_VERSION)
+            file(STRINGS ${CPPAD_INCLUDE_DIR}/cppad/configure.hpp
+                 CPPAD_VERSION_LINE
+                 REGEX "CPPAD_PACKAGE_STRING +\"cppad-[0-9]+(\\.[0-9]+)?\"")
+            string(REGEX MATCH "[0-9]+(\\.[0-9]+)?" CPPAD_VERSION
+                         "${CPPAD_VERSION_LINE}")
+        endif()
 
-        IF (CppAD_FIND_VERSION_EXACT)
-            IF (NOT "${CPPAD_VERSION}" VERSION_EQUAL "${CppAD_FIND_VERSION}")
-                SET(CPPAD_FOUND FALSE)
-                MESSAGE(FATAL_ERROR "Found CppAD version '${CPPAD_VERSION}' but version '${CppAD_FIND_VERSION}' is required")
-            ENDIF ()
-        ELSE ()
-            IF ("${CPPAD_VERSION}" VERSION_LESS "${CppAD_FIND_VERSION}")
-                SET(CPPAD_FOUND FALSE)
-                MESSAGE(FATAL_ERROR "Found CppAD version '${CPPAD_VERSION}' but at least version '${CppAD_FIND_VERSION}' is required")
-            ENDIF ()
-        ENDIF ()
+        if(CppAD_FIND_VERSION_EXACT)
+            if(NOT "${CPPAD_VERSION}" VERSION_EQUAL "${CppAD_FIND_VERSION}")
+                set(CPPAD_FOUND FALSE)
+                message(
+                    FATAL_ERROR
+                        "Found CppAD version '${CPPAD_VERSION}' but version '${CppAD_FIND_VERSION}' is required"
+                )
+            endif()
+        else()
+            if("${CPPAD_VERSION}" VERSION_LESS "${CppAD_FIND_VERSION}")
+                set(CPPAD_FOUND FALSE)
+                message(
+                    FATAL_ERROR
+                        "Found CppAD version '${CPPAD_VERSION}' but at least version '${CppAD_FIND_VERSION}' is required"
+                )
+            endif()
+        endif()
 
-    ENDIF ()
+    endif()
 
-    IF (CPPAD_FOUND AND NOT CPPAD_FIND_QUIETLY)
-        MESSAGE(STATUS "package CppAD ${CPPAD_VERSION} found")
-    ENDIF ()
+    if(CPPAD_FOUND AND NOT CPPAD_FIND_QUIETLY)
+        message(STATUS "package CppAD ${CPPAD_VERSION} found")
+    endif()
 
-ENDIF ()
-
+endif()

@@ -73,24 +73,20 @@ Finding Gnuplot and executing it in a process:
 include(${CMAKE_CURRENT_LIST_DIR}/FindCygwin.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/FindMsys.cmake)
 
-find_program(GNUPLOT_EXECUTABLE
-  NAMES
-  gnuplot
-  pgnuplot
-  wgnupl32
-  PATHS
-  ${CYGWIN_INSTALL_PATH}/bin
-  ${MSYS_INSTALL_PATH}/usr/bin
-)
+find_program(
+    GNUPLOT_EXECUTABLE
+    NAMES gnuplot pgnuplot wgnupl32
+    PATHS ${CYGWIN_INSTALL_PATH}/bin ${MSYS_INSTALL_PATH}/usr/bin)
 
-if (GNUPLOT_EXECUTABLE)
-    execute_process(COMMAND "${GNUPLOT_EXECUTABLE}" --version
-                  OUTPUT_VARIABLE GNUPLOT_OUTPUT_VARIABLE
-                  ERROR_QUIET
-                  OUTPUT_STRIP_TRAILING_WHITESPACE
-                  RESULT_VARIABLE _gnuplot_version_result)
+if(GNUPLOT_EXECUTABLE)
+    execute_process(
+        COMMAND "${GNUPLOT_EXECUTABLE}" --version
+        OUTPUT_VARIABLE GNUPLOT_OUTPUT_VARIABLE
+        ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE
+        RESULT_VARIABLE _gnuplot_version_result)
 
-    string(REGEX REPLACE "^gnuplot ([0-9\\.]+)( patchlevel )?" "\\1." Gnuplot_VERSION "${GNUPLOT_OUTPUT_VARIABLE}")
+    string(REGEX REPLACE "^gnuplot ([0-9\\.]+)( patchlevel )?" "\\1."
+                         Gnuplot_VERSION "${GNUPLOT_OUTPUT_VARIABLE}")
     string(REGEX REPLACE "\\.$" "" Gnuplot_VERSION "${Gnuplot_VERSION}")
     set(GNUPLOT_VERSION_STRING "${Gnuplot_VERSION}")
     unset(GNUPLOT_OUTPUT_VARIABLE)
@@ -100,8 +96,9 @@ endif()
 set(GNUPLOT ${GNUPLOT_EXECUTABLE})
 
 include(FindPackageHandleStandardArgs)
-find_package_handle_standard_args(Gnuplot
-                                  REQUIRED_VARS GNUPLOT_EXECUTABLE
-                                  VERSION_VAR Gnuplot_VERSION)
+find_package_handle_standard_args(
+    Gnuplot
+    REQUIRED_VARS GNUPLOT_EXECUTABLE
+    VERSION_VAR Gnuplot_VERSION)
 
-mark_as_advanced( GNUPLOT_EXECUTABLE )
+mark_as_advanced(GNUPLOT_EXECUTABLE)

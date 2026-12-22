@@ -16,92 +16,97 @@
 include(FindPackageHandleStandardArgs)
 
 if(NOT DEFINED TENSORRT_ROOT)
-  if(DEFINED ENV{TENSORRT_ROOT})
-    set(TENSORRT_ROOT $ENV{TENSORRT_ROOT})
-  else()
-    set(TENSORRT_ROOT "/usr" CACHE PATH "Folder contains NVIDIA TensorRT")
-  endif()
+    if(DEFINED ENV{TENSORRT_ROOT})
+        set(TENSORRT_ROOT $ENV{TENSORRT_ROOT})
+    else()
+        set(TENSORRT_ROOT
+            "/usr"
+            CACHE PATH "Folder contains NVIDIA TensorRT")
+    endif()
 endif()
 
-find_path(TENSORRT_INCLUDE_DIR NvInfer.h
-  HINTS ${TENSORRT_ROOT} ${CUDA_TOOLKIT_ROOT_DIR}
-  PATH_SUFFIXES include)
+find_path(
+    TENSORRT_INCLUDE_DIR NvInfer.h
+    HINTS ${TENSORRT_ROOT} ${CUDA_TOOLKIT_ROOT_DIR}
+    PATH_SUFFIXES include)
 message(STATUS "Found TensorRT headers at ${TENSORRT_INCLUDE_DIR}")
 
 if(TENSORRT_INCLUDE_DIR)
-  if(EXISTS "${TENSORRT_INCLUDE_DIR}/NvInferVersion.h")
-    file(READ "${TENSORRT_INCLUDE_DIR}/NvInferVersion.h" TENSORRT_H_CONTENTS)
-  else()
-    file(READ "${TENSORRT_INCLUDE_DIR}/NvInfer.h" TENSORRT_H_CONTENTS)
-  endif()
+    if(EXISTS "${TENSORRT_INCLUDE_DIR}/NvInferVersion.h")
+        file(READ "${TENSORRT_INCLUDE_DIR}/NvInferVersion.h"
+             TENSORRT_H_CONTENTS)
+    else()
+        file(READ "${TENSORRT_INCLUDE_DIR}/NvInfer.h" TENSORRT_H_CONTENTS)
+    endif()
 
-  string(REGEX MATCH "define[ \t]+NV_TENSORRT_MAJOR[ \t]+([0-9]+)" _ "${TENSORRT_H_CONTENTS}")
-  set(TENSORRT_VERSION_MAJOR "${CMAKE_MATCH_1}")
-
-  string(REGEX MATCH "define[ \t]+NV_TENSORRT_MINOR[ \t]+([0-9]+)" _ "${TENSORRT_H_CONTENTS}")
-  set(TENSORRT_VERSION_MINOR "${CMAKE_MATCH_1}")
-
-  string(REGEX MATCH "define[ \t]+NV_TENSORRT_PATCH[ \t]+([0-9]+)" _ "${TENSORRT_H_CONTENTS}")
-  set(TENSORRT_VERSION_PATCH "${CMAKE_MATCH_1}")
-
-  # TRT 10.11+ aliases NV_TENSORRT_* to TRT_*_ENTERPRISE, regex can't resolve preprocessor
-  # indirection, so match the underlying macros directly
-  if(NOT TENSORRT_VERSION_MAJOR)
-    string(REGEX MATCH "define[ \t]+TRT_MAJOR_ENTERPRISE[ \t]+([0-9]+)" _ "${TENSORRT_H_CONTENTS}")
+    string(REGEX MATCH "define[ \t]+NV_TENSORRT_MAJOR[ \t]+([0-9]+)" _
+                 "${TENSORRT_H_CONTENTS}")
     set(TENSORRT_VERSION_MAJOR "${CMAKE_MATCH_1}")
 
-    string(REGEX MATCH "define[ \t]+TRT_MINOR_ENTERPRISE[ \t]+([0-9]+)" _ "${TENSORRT_H_CONTENTS}")
+    string(REGEX MATCH "define[ \t]+NV_TENSORRT_MINOR[ \t]+([0-9]+)" _
+                 "${TENSORRT_H_CONTENTS}")
     set(TENSORRT_VERSION_MINOR "${CMAKE_MATCH_1}")
 
-    string(REGEX MATCH "define[ \t]+TRT_PATCH_ENTERPRISE[ \t]+([0-9]+)" _ "${TENSORRT_H_CONTENTS}")
+    string(REGEX MATCH "define[ \t]+NV_TENSORRT_PATCH[ \t]+([0-9]+)" _
+                 "${TENSORRT_H_CONTENTS}")
     set(TENSORRT_VERSION_PATCH "${CMAKE_MATCH_1}")
-  endif()
 
-  set(TENSORRT_VERSION
-    "${TENSORRT_VERSION_MAJOR}.${TENSORRT_VERSION_MINOR}.${TENSORRT_VERSION_PATCH}"
-    CACHE
-    STRING
-    "TensorRT version"
-  )
+    # TRT 10.11+ aliases NV_TENSORRT_* to TRT_*_ENTERPRISE, regex can't resolve preprocessor
+    # indirection, so match the underlying macros directly
+    if(NOT TENSORRT_VERSION_MAJOR)
+        string(REGEX MATCH "define[ \t]+TRT_MAJOR_ENTERPRISE[ \t]+([0-9]+)" _
+                     "${TENSORRT_H_CONTENTS}")
+        set(TENSORRT_VERSION_MAJOR "${CMAKE_MATCH_1}")
 
-  unset(TENSORRT_H_CONTENTS)
+        string(REGEX MATCH "define[ \t]+TRT_MINOR_ENTERPRISE[ \t]+([0-9]+)" _
+                     "${TENSORRT_H_CONTENTS}")
+        set(TENSORRT_VERSION_MINOR "${CMAKE_MATCH_1}")
+
+        string(REGEX MATCH "define[ \t]+TRT_PATCH_ENTERPRISE[ \t]+([0-9]+)" _
+                     "${TENSORRT_H_CONTENTS}")
+        set(TENSORRT_VERSION_PATCH "${CMAKE_MATCH_1}")
+    endif()
+
+    set(TENSORRT_VERSION
+        "${TENSORRT_VERSION_MAJOR}.${TENSORRT_VERSION_MINOR}.${TENSORRT_VERSION_PATCH}"
+        CACHE STRING "TensorRT version")
+
+    unset(TENSORRT_H_CONTENTS)
 endif()
 
-find_library(TENSORRT_NVINFER_LIBRARY nvinfer
-  HINTS ${TENSORRT_ROOT} ${CUDA_TOOLKIT_ROOT_DIR}
-  PATH_SUFFIXES lib lib64 lib/x64)
-find_library(TENSORRT_NVINFER_PLUGIN_LIBRARY nvinfer_plugin
-  HINTS  ${TENSORRT_ROOT} ${CUDA_TOOLKIT_ROOT_DIR}
-  PATH_SUFFIXES lib lib64 lib/x64)
-find_library(TENSORRT_NVONNXPARSER_LIBRARY nvonnxparser
-  HINTS ${TENSORRT_ROOT} ${CUDA_TOOLKIT_ROOT_DIR}
-  PATH_SUFFIXES lib lib64 lib/x64)
-set(TENSORRT_LIBRARY
-  ${TENSORRT_NVINFER_LIBRARY}
-  ${TENSORRT_NVINFER_PLUGIN_LIBRARY}
-  ${TENSORRT_NVONNXPARSER_LIBRARY})
-if(TENSORRT_VERSION_MAJOR VERSION_LESS 9)
-  find_library(TENSORRT_NVPARSERS_LIBRARY nvparsers
+find_library(
+    TENSORRT_NVINFER_LIBRARY nvinfer
     HINTS ${TENSORRT_ROOT} ${CUDA_TOOLKIT_ROOT_DIR}
     PATH_SUFFIXES lib lib64 lib/x64)
-  list(APPEND TENSORRT_LIBRARY ${TENSORRT_NVPARSERS_LIBRARY})
+find_library(
+    TENSORRT_NVINFER_PLUGIN_LIBRARY nvinfer_plugin
+    HINTS ${TENSORRT_ROOT} ${CUDA_TOOLKIT_ROOT_DIR}
+    PATH_SUFFIXES lib lib64 lib/x64)
+find_library(
+    TENSORRT_NVONNXPARSER_LIBRARY nvonnxparser
+    HINTS ${TENSORRT_ROOT} ${CUDA_TOOLKIT_ROOT_DIR}
+    PATH_SUFFIXES lib lib64 lib/x64)
+set(TENSORRT_LIBRARY
+    ${TENSORRT_NVINFER_LIBRARY} ${TENSORRT_NVINFER_PLUGIN_LIBRARY}
+    ${TENSORRT_NVONNXPARSER_LIBRARY})
+if(TENSORRT_VERSION_MAJOR VERSION_LESS 9)
+    find_library(
+        TENSORRT_NVPARSERS_LIBRARY nvparsers
+        HINTS ${TENSORRT_ROOT} ${CUDA_TOOLKIT_ROOT_DIR}
+        PATH_SUFFIXES lib lib64 lib/x64)
+    list(APPEND TENSORRT_LIBRARY ${TENSORRT_NVPARSERS_LIBRARY})
 endif()
 message(STATUS "Found TensorRT libs at ${TENSORRT_LIBRARY}")
 
-find_package_handle_standard_args(TENSORRT
-  FOUND_VAR TENSORRT_FOUND
-  REQUIRED_VARS
-    TENSORRT_INCLUDE_DIR TENSORRT_LIBRARY
-  VERSION_VAR TENSORRT_VERSION
-)
+find_package_handle_standard_args(
+    TENSORRT
+    FOUND_VAR TENSORRT_FOUND
+    REQUIRED_VARS TENSORRT_INCLUDE_DIR TENSORRT_LIBRARY
+    VERSION_VAR TENSORRT_VERSION)
 
 if(TENSORRT_FOUND)
-  set(TENSORRT_LIBRARIES ${TENSORRT_LIBRARY})
-  set(TENSORRT_INCLUDE_DIRS ${TENSORRT_INCLUDE_DIR})
+    set(TENSORRT_LIBRARIES ${TENSORRT_LIBRARY})
+    set(TENSORRT_INCLUDE_DIRS ${TENSORRT_INCLUDE_DIR})
 endif()
 
-mark_as_advanced(
-  TENSORRT_LIBRARY
-  TENSORRT_INCLUDE_DIR
-  TENSORRT_VERSION
-)
+mark_as_advanced(TENSORRT_LIBRARY TENSORRT_INCLUDE_DIR TENSORRT_VERSION)
