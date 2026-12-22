@@ -12,32 +12,44 @@
 #.rst:
 #
 # FetchZ3.cmake
-# ---------------
+# -------------
 #
-# - Build Z3 Prover .
-#  This Script add and build Z3 Throem Prover as a cmake ExternalProject
-#  Writitin for qsym project https://github.com/wissem01chiha/qsym
-#  Require the follwing varibale to be set before calling
-#       Z3_VERSION
-#       Python3_EXECUTABLE for old versions only
-# Note this needs a suitbale version of python to be installed
-# properlly, older Z3 version smay not work with last python3 release,
-# python2 is out of support
-# This script conatin patches for very old z3 version for compatibilty with projects
-# using leagcy versions
-# note for old z3 version that require specila python packages this cretes a virtuel
-# envirment in the current invoktion script diretory ${CMAKE_SOURCE_DIR} and install
-# all required package in it for python3 it should have python3.14-venv installed on your system
-# on ubuntu this could be done via
-#  sudo apt install python3.14-venv
-# this step is not managed by the Z3.cmake script for now
-# https://github.com/Z3Prover/z3.git
-# Supported Z3 versions
-#   4.5.0-last release
+# Build Z3 Theorem Prover.
+#
+# This script adds and builds Z3 Theorem Prover as a CMake ExternalProject.
+# Written for the qsym project: https://github.com/wissem01chiha/qsym
+#
+# Requires the following variables to be set before calling:
+# - Z3_VERSION
+# - Python3_EXECUTABLE (for older versions only)
+#
+# Note that a suitable version of Python must be installed properly.
+# Older Z3 versions may not work with the latest Python 3 release.
+# Python 2 is no longer supported.
+#
+# This script contains patches for very old Z3 versions to maintain
+# compatibility with projects using legacy versions.
+#
+# For older Z3 versions that require special Python packages, this script
+# creates a virtual environment in the current invoking script directory
+# (${CMAKE_SOURCE_DIR}) and installs all required packages.
+#
+# For Python 3, python3.14-venv should be installed on your system.
+# On Ubuntu, this can be done using:
+#
+# sudo apt install python3.14-venv
+#
+# This step is not managed by the Z3.cmake script for now.
+#
+# Z3 Repository: https://github.com/Z3Prover/z3.git
+# Module Repository : https://github.com/wissem01chiha/cmake-modules
+#
+# Supported Z3 versions:
+# 4.5.0 - latest release
 
-include(FetchPythonModule)
-include(SetPythonVersion)
 include(ExternalProject)
+include(FetchPythonModule)
+include(GetPythonVersion)
 
 if(NOT DEFINED Z3_VERSION)
     message(
@@ -45,17 +57,26 @@ if(NOT DEFINED Z3_VERSION)
     )
 endif()
 if(NOT DEFINED Z3_INSTALL_DIR)
-    set(Z3_INSTALL_DIR "${CMAKE_CURRENT_BINARY_DIR}/third_party/z3")
+    set(Z3_INSTALL_DIR "${CMAKE_BINARY_DIR}/_deps/z3-install")
+endif()
+
+set(Z3_INSTALL "${Z3_INSTALL_DIR}")
+set(Z3_LIB
+    "${Z3_INSTALL}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}z3${CMAKE_STATIC_LIBRARY_SUFFIX}"
+)
+if(WIN32)
+    set(Z3_LIB "${Z3_INSTALL}/lib/libz3.lib")
 endif()
 
 if(Z3_VERSION VERSION_LESS_EQUAL "4.16.0")
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
     # older version of Z3 update_api.py and mk_util.py scripts uses
     # python distutils.sysconfig which is removed in newer python
     # versions > 3.12 so we chekc the current python version, if it
     # > 3.12 we install the  setuptools package which now provide the
     # distutils module
-    set_python_version()
-    if(PYTHON_VERSION_STRING VERSION_GREATER_EQUAL "3.12")
+    get_python_version(_z3_python_version)
+    if(_z3_python_version VERSION_GREATER_EQUAL "3.12")
         fetch_python_module(setuptools)
     endif()
 
@@ -86,6 +107,15 @@ if(Z3_VERSION VERSION_LESS_EQUAL "4.16.0")
                " -include functional -D_HAS_AUTO_PTR_ETC=1")
     endif()
 
+    # Z3 seems to use old cmake configuration for runtime on windows with MSVC
+    # toolchains
+    set(_z3_runtime_args)
+    if(MSVC)
+        list(APPEND _z3_runtime_args
+             "-DCMAKE_MSVC_RUNTIME_LIBRARY=${CMAKE_MSVC_RUNTIME_LIBRARY}"
+             "-DCMAKE_POLICY_DEFAULT_CMP0091=NEW")
+    endif()
+
     ExternalProject_Add(
         z3
         PREFIX "${CMAKE_BINARY_DIR}/_deps/z3"
@@ -103,7 +133,8 @@ if(Z3_VERSION VERSION_LESS_EQUAL "4.16.0")
                    -DENABLE_TRACING_FOR_NON_DEBUG=FALSE
                    -DCMAKE_INSTALL_PREFIX=${Z3_INSTALL_DIR}
                    -DCMAKE_POLICY_VERSION_MINIMUM=3.5
-                   _z3_patch_args)
+                   ${_z3_runtime_args}
+        BUILD_BYPRODUCTS "${Z3_LIB}" ${_z3_patch_args})
     ExternalProject_Add_Step(
         z3 bootstrap
         COMMAND ${Python3_EXECUTABLE} <SOURCE_DIR>/contrib/cmake/bootstrap.py
@@ -129,9 +160,25 @@ else()
                    -DWARNINGS_AS_ERRORS=OFF
                    -DZ3_BUILD_PYTHON_BINDINGS=OFF
                    -DZ3_BUILD_DOTNET_BINDINGS=OFF
-                   -DCMAKE_INSTALL_PREFIX=${Z3_INSTALL_DIR})
+                   -DCMAKE_INSTALL_PREFIX=${Z3_INSTALL_DIR}
+        BUILD_BYPRODUCTS "${Z3_LIB}")
 endif()
 
-ExternalProject_Get_Property(z3 BINARY_DIR)
-set(Z3_DIR ${BINARY_DIR})
-find_package(Z3 CONFIG REQUIRED)
+file(MAKE_DIRECTORY "${Z3_INSTALL}/include")
+if(NOT TARGET z3::libz3)
+    add_library(z3::libz3 UNKNOWN IMPORTED GLOBAL)
+    set_target_properties(
+        z3::libz3
+        PROPERTIES IMPORTED_LOCATION "${Z3_LIB}" INTERFACE_INCLUDE_DIRECTORIES
+                                                 "${Z3_INSTALL}/include")
+    add_dependencies(z3::libz3 z3)
+endif()
+
+set(Z3_FOUND TRUE)
+set(Z3_INCLUDE_DIR "${Z3_INSTALL}/include")
+set(Z3_INCLUDE_DIRS "${Z3_INCLUDE_DIR}")
+set(Z3_C_INCLUDE_DIRS "${Z3_INCLUDE_DIR}")
+set(Z3_CXX_INCLUDE_DIRS "${Z3_INCLUDE_DIR}")
+set(Z3_LIBRARY z3::libz3)
+set(Z3_LIBRARIES z3::libz3)
+set(Z3_VERSION_STRING "${Z3_VERSION}")

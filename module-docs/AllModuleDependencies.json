@@ -1,7 +1,7 @@
 {
   "FetchZ3": [
     "FetchPythonModule",
-    "SetPythonVersion"
+    "GetPythonVersion"
   ],
   "FetchGoogletest": [],
   "SetDefaultBuildType": [],
