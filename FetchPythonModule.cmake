@@ -1,4 +1,4 @@
-# Copyright 2026, Maxtek Consulting.
+# Copyright 2026,  Wissem Chiha.
 #
 # SPDX-License-Identifier: MIT
 #
@@ -28,7 +28,7 @@
 # Result Variables
 # ^^^^^^^^^^^^^^^^
 #
-#   Python3_VEXECUTABLE 
+#   Python3_VENV_EXECUTABLE 
 #   Path to the Python interpreter of the virtual environment.
 
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
@@ -52,15 +52,15 @@ macro(fetch_python_module module)
         message(FATAL_ERROR "Failed to create virtual enviroment for Python ${PYTHON_VERSION_STR}")
     endif()
     if(UNIX)
-        set(Python3_VEXECUTABLE "${CMAKE_BINARY_DIR}/venv/bin/python3")
+        set(Python3_VENV_EXECUTABLE "${CMAKE_BINARY_DIR}/venv/bin/python3")
         execute_process(
-            COMMAND ${Python3_VEXECUTABLE} -m pip install ${module}
+            COMMAND ${Python3_VENV_EXECUTABLE} -m pip install ${module}
             RESULT_VARIABLE PIP_INSTALL_RESULT
         )
     elseif(WIN32)
-        set(Python3_VEXECUTABLE "${CMAKE_BINARY_DIR}/venv/Scripts/python3")
+        set(Python3_VENV_EXECUTABLE "${CMAKE_BINARY_DIR}/venv/Scripts/python3")
         execute_process(
-            COMMAND ${Python3_VEXECUTABLE} -m pip install ${module}
+            COMMAND ${Python3_VENV_EXECUTABLE} -m pip install ${module}
             RESULT_VARIABLE PIP_INSTALL_RESULT
         )
     endif()
